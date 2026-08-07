@@ -3,11 +3,32 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
 export const COLOR_THEMES = [
-  { value: "default", label: "Mindloop", swatch: ["oklch(0.56 0.21 290)", "oklch(0.93 0.06 80)"] },
-  { value: "tokyo", label: "Tokyo Night", swatch: ["oklch(0.5 0.16 260)", "oklch(0.9 0.05 195)"] },
-  { value: "sakura", label: "Sakura", swatch: ["oklch(0.68 0.16 350)", "oklch(0.9 0.05 30)"] },
-  { value: "forest", label: "Forest", swatch: ["oklch(0.55 0.13 150)", "oklch(0.9 0.06 90)"] },
-  { value: "sunset", label: "Sunset", swatch: ["oklch(0.68 0.18 45)", "oklch(0.88 0.07 15)"] },
+  { value: "default", label: "Mindloop", swatch: ["oklch(0.56 0.21 290)", "oklch(0.93 0.06 80)"], hasBackground: false },
+  { value: "tokyo", label: "Tokyo Night", swatch: ["oklch(0.5 0.16 260)", "oklch(0.9 0.05 195)"], hasBackground: false },
+  { value: "sakura", label: "Sakura", swatch: ["oklch(0.68 0.16 350)", "oklch(0.9 0.05 30)"], hasBackground: false },
+  { value: "forest", label: "Forest", swatch: ["oklch(0.55 0.13 150)", "oklch(0.9 0.06 90)"], hasBackground: false },
+  { value: "sunset", label: "Sunset", swatch: ["oklch(0.68 0.18 45)", "oklch(0.88 0.07 15)"], hasBackground: false },
+  // The 20 below have a subtle tileable PNG background pattern (public/theme-backgrounds/).
+  { value: "kyoto", label: "Kyoto", swatch: ["oklch(0.56 0.17 20)", "oklch(0.9 0.06 35)"], hasBackground: true },
+  { value: "nordic", label: "Nordic", swatch: ["oklch(0.56 0.17 215)", "oklch(0.9 0.06 200)"], hasBackground: true },
+  { value: "desert", label: "Desert", swatch: ["oklch(0.56 0.17 45)", "oklch(0.9 0.06 25)"], hasBackground: true },
+  { value: "midnight", label: "Midnight", swatch: ["oklch(0.56 0.17 250)", "oklch(0.9 0.06 230)"], hasBackground: true },
+  { value: "coral-reef", label: "Coral Reef", swatch: ["oklch(0.56 0.17 180)", "oklch(0.9 0.06 15)"], hasBackground: true },
+  { value: "lavender", label: "Lavender Fields", swatch: ["oklch(0.56 0.17 280)", "oklch(0.9 0.06 300)"], hasBackground: true },
+  { value: "autumn", label: "Autumn", swatch: ["oklch(0.56 0.17 35)", "oklch(0.9 0.06 15)"], hasBackground: true },
+  { value: "aurora", label: "Aurora", swatch: ["oklch(0.56 0.17 150)", "oklch(0.9 0.06 280)"], hasBackground: true },
+  { value: "rose-gold", label: "Rose Gold", swatch: ["oklch(0.56 0.17 350)", "oklch(0.9 0.06 45)"], hasBackground: true },
+  { value: "emerald", label: "Emerald", swatch: ["oklch(0.56 0.17 155)", "oklch(0.9 0.06 90)"], hasBackground: true },
+  { value: "cyberpunk", label: "Cyberpunk", swatch: ["oklch(0.56 0.17 320)", "oklch(0.9 0.06 190)"], hasBackground: true },
+  { value: "vintage-paper", label: "Vintage Paper", swatch: ["oklch(0.56 0.17 40)", "oklch(0.9 0.06 50)"], hasBackground: true },
+  { value: "ocean-depths", label: "Ocean Depths", swatch: ["oklch(0.56 0.17 220)", "oklch(0.9 0.06 190)"], hasBackground: true },
+  { value: "volcanic", label: "Volcanic", swatch: ["oklch(0.56 0.17 15)", "oklch(0.9 0.06 30)"], hasBackground: true },
+  { value: "mint", label: "Mint", swatch: ["oklch(0.56 0.17 160)", "oklch(0.9 0.06 170)"], hasBackground: true },
+  { value: "peach", label: "Peach", swatch: ["oklch(0.56 0.17 30)", "oklch(0.9 0.06 45)"], hasBackground: true },
+  { value: "slate", label: "Slate", swatch: ["oklch(0.56 0.17 230)", "oklch(0.9 0.06 220)"], hasBackground: true },
+  { value: "amethyst", label: "Amethyst", swatch: ["oklch(0.56 0.17 290)", "oklch(0.9 0.06 260)"], hasBackground: true },
+  { value: "honeycomb", label: "Honeycomb", swatch: ["oklch(0.56 0.17 70)", "oklch(0.9 0.06 45)"], hasBackground: true },
+  { value: "galaxy", label: "Galaxy", swatch: ["oklch(0.56 0.17 260)", "oklch(0.9 0.06 220)"], hasBackground: true },
 ] as const;
 
 export type ColorTheme = (typeof COLOR_THEMES)[number]["value"];

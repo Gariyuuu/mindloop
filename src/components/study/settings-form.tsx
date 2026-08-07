@@ -50,7 +50,7 @@ export function SettingsForm({ initial }: { initial: UserSettings }) {
         <div>
           <Label className="text-sm">Color theme</Label>
           <p className="mb-3 text-xs text-muted-foreground">Pick a palette. Works with light, dark, and system mode.</p>
-          <div className="grid grid-cols-5 gap-2">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
             {COLOR_THEMES.map((t) => {
               const active = colorTheme === t.value;
               return (

@@ -10,6 +10,17 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "v0.4.0",
+    date: "2026-08-07",
+    new: [
+      "Humanizer: rewrites stiff or AI-sounding text to read naturally, with 4 tone options (Natural, Casual, Professional, Academic) — powered by Yuu no Sekai",
+      "20 more color themes (Kyoto, Nordic, Desert, Midnight, Coral Reef, Lavender Fields, Autumn, Aurora, Rose Gold, Emerald, Cyberpunk, Vintage Paper, Ocean Depths, Volcanic, Mint, Peach, Slate, Amethyst, Honeycomb, Galaxy — 25 total now), each with a generated, tileable PNG background pattern",
+    ],
+    technical: [
+      "Theme backgrounds are procedurally generated (SVG patterns rasterized to PNG at build time via sharp) rather than stock art, keeping the whole set under 250KB",
+    ],
+  },
+  {
     version: "v0.3.0",
     date: "2026-08-07",
     new: [

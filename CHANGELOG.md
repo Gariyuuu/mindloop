@@ -2,6 +2,15 @@
 
 All notable changes to Mindloop are documented here and mirrored at `/updates` in the app.
 
+## v0.4.0 (2026-08-07)
+
+### New
+- Humanizer: rewrites stiff or AI-sounding text to read naturally, with 4 tone options (Natural, Casual, Professional, Academic) — powered by Yuu no Sekai
+- 20 more color themes (25 total now), each with a generated, tileable PNG background pattern
+
+### Technical
+- Theme backgrounds are procedurally generated (SVG patterns rasterized to PNG at build time via sharp) rather than stock art, keeping the whole set under 250KB
+
 ## v0.3.0 (2026-08-07)
 
 ### New

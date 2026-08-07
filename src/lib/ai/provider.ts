@@ -92,7 +92,7 @@ export const AIProvider = {
     const { object } = await generateObject({
       model: getModel("fast"),
       schema: gradedAnswerSchema,
-      prompt: `Grade this written recall answer using semantic understanding, not exact wording. Never penalize for using synonyms or different phrasing that conveys the same meaning.
+      prompt: `Grade this written recall answer using semantic understanding, not exact wording. Never penalize for using synonyms or different phrasing that conveys the same meaning. Write your feedback in the same language as the question.
 
 Question: ${params.question}
 Ideal answer: ${params.idealAnswer}
@@ -106,12 +106,47 @@ Return a verdict and brief feedback, plus any specific important points the stud
   async explainAnswer(params: { question: string; correctAnswer: string; userAnswer: string; sourceExcerpt?: string }): Promise<string> {
     const { text } = await generateText({
       model: getModel("fast"),
-      prompt: `A student answered a practice question incorrectly. Explain clearly why the correct answer is right and briefly why their answer was wrong, referencing the source material if given. Keep it under 120 words.
+      prompt: `A student answered a practice question incorrectly. Explain clearly why the correct answer is right and briefly why their answer was wrong, referencing the source material if given. Keep it under 120 words. Write entirely in the same language as the question — never mix in another language or script.
 
 Question: ${params.question}
 Correct answer: ${params.correctAnswer}
 Student's answer: ${params.userAnswer}
 ${params.sourceExcerpt ? `Source: ${params.sourceExcerpt}` : ""}`,
+    });
+    return text.trim();
+  },
+
+  /**
+   * Rewrites text to read as naturally human-written — varied sentence
+   * rhythm, no AI-cliché filler ("in today's fast-paced world", "it's
+   * important to note that", over-hedging, listicle-y transitions) — while
+   * preserving meaning and matching the requested tone.
+   */
+  async humanizeText(params: { text: string; tone: string }): Promise<string> {
+    const toneInstructions: Record<string, string> = {
+      natural: "Sound like an ordinary person wrote it — plain, direct, unpolished in a good way.",
+      casual: "Sound relaxed and conversational, like texting a friend — contractions, informal phrasing, fine.",
+      professional: "Sound like a competent colleague wrote it for work — clear and polished, but still human, not corporate-speak.",
+      academic: "Sound like a student or researcher wrote it — precise and structured, but with natural variation, not template-y.",
+    };
+    const { text } = await generateText({
+      model: getModel("smart"),
+      prompt: `Rewrite the following text so it reads as naturally human-written, not AI-generated.
+
+${toneInstructions[params.tone] ?? toneInstructions.natural}
+
+Rules:
+- Preserve the original meaning and every factual claim exactly — don't add, remove, or invent information.
+- Vary sentence length and structure the way a real person naturally does; avoid uniform, evenly-paced sentences.
+- Cut AI-cliché phrases and structures: "in today's fast-paced world", "it's important to note that", "delve into", "moreover"/"furthermore" as constant connectors, excessive hedging, and generic listicle framing.
+- Keep any technical terms, numbers, names, and quotes exactly as given.
+- Write entirely in the same language as the input — never mix in another language or script.
+- Output ONLY the rewritten text. No preamble, no explanation, no quotation marks wrapping it.
+
+TEXT TO REWRITE:
+"""
+${params.text}
+"""`,
     });
     return text.trim();
   },
@@ -126,7 +161,7 @@ ${params.sourceExcerpt ? `Source: ${params.sourceExcerpt}` : ""}`,
     const { object } = await generateObject({
       model: getModel("fast"),
       schema: (await import("./schemas")).qualityReportSchema,
-      prompt: `Review this generated flashcard set for problems: near-duplicate cards, vague/circular definitions, overly long cards, or cards with no real educational value. For each problem found, propose a concrete fix (corrected definition text). Only report real issues — most cards will be fine.
+      prompt: `Review this generated flashcard set for problems: near-duplicate cards, vague/circular definitions, overly long cards, or cards with no real educational value, or text that mixes in words/characters from a different language than the rest of the card. For each problem found, propose a concrete fix (corrected definition text, in the same language as the original). Only report real issues — most cards will be fine.
 
 CARDS:
 ${terms.map((t, i) => `${i + 1}. ${t.term}: ${t.definition}${t.example ? ` | example: ${t.example}` : ""}`).join("\n")}`,
@@ -148,6 +183,7 @@ ${
 }
 Never fake a citation — only say "Based on: <section>" when the material actually names that section.
 Adapt to the tutor mode the student requests (Quiz Me, Explain This, Socratic Tutor, Exam Prep, Rapid Fire, Teach Me, Ask Questions). Keep answers focused and use active-recall techniques: ask the student to answer before revealing more when quizzing.
+Always reply in the same language the student is writing in (English unless they switch). Never mix in words or characters from another language or script mid-sentence.
 
 STUDY SET MATERIAL:
 ${contextBlock || "(no terms yet)"}

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./theme-palettes-extra.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -403,6 +404,9 @@
   }
   body {
     @apply bg-background text-foreground;
+    background-image: var(--theme-bg-image, none);
+    background-repeat: repeat;
+    background-attachment: fixed;
   }
   html {
     @apply font-sans;

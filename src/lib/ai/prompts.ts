@@ -32,6 +32,11 @@ Hard rules:
   any code snippet as a fenced markdown code block with a language tag
   (e.g. \`\`\`python). Plain prose should stay plain — don't wrap non-code,
   non-formula text in these.
+- Write every field entirely in the same language as the source material
+  (English, unless the source itself is in another language). Never
+  switch languages or scripts mid-sentence, even for a single word —
+  if a term has a foreign-language name, keep it in the source's
+  language and use the Latin/English spelling, not native script.
 `.trim();
 
 export function truncateForBudget(text: string, maxChars = 24000): string {

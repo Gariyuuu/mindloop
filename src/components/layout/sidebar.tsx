@@ -90,7 +90,7 @@ export function Sidebar() {
               {activeColorTheme.label}
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" side="top" className="w-44">
+          <DropdownMenuContent align="start" side="top" className="max-h-72 w-44 overflow-y-auto">
             {COLOR_THEMES.map((t) => (
               <DropdownMenuItem key={t.value} onClick={() => setColorTheme(t.value)} className="gap-2">
                 <span className="size-3.5 shrink-0 rounded-full border border-border" style={{ background: t.swatch[0] }} />

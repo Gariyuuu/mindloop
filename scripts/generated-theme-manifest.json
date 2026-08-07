@@ -1,0 +1,162 @@
+[
+  {
+    "id": "kyoto",
+    "label": "Kyoto",
+    "swatch": [
+      "oklch(0.56 0.17 20)",
+      "oklch(0.9 0.06 35)"
+    ]
+  },
+  {
+    "id": "nordic",
+    "label": "Nordic",
+    "swatch": [
+      "oklch(0.56 0.17 215)",
+      "oklch(0.9 0.06 200)"
+    ]
+  },
+  {
+    "id": "desert",
+    "label": "Desert",
+    "swatch": [
+      "oklch(0.56 0.17 45)",
+      "oklch(0.9 0.06 25)"
+    ]
+  },
+  {
+    "id": "midnight",
+    "label": "Midnight",
+    "swatch": [
+      "oklch(0.56 0.17 250)",
+      "oklch(0.9 0.06 230)"
+    ]
+  },
+  {
+    "id": "coral-reef",
+    "label": "Coral Reef",
+    "swatch": [
+      "oklch(0.56 0.17 180)",
+      "oklch(0.9 0.06 15)"
+    ]
+  },
+  {
+    "id": "lavender",
+    "label": "Lavender Fields",
+    "swatch": [
+      "oklch(0.56 0.17 280)",
+      "oklch(0.9 0.06 300)"
+    ]
+  },
+  {
+    "id": "autumn",
+    "label": "Autumn",
+    "swatch": [
+      "oklch(0.56 0.17 35)",
+      "oklch(0.9 0.06 15)"
+    ]
+  },
+  {
+    "id": "aurora",
+    "label": "Aurora",
+    "swatch": [
+      "oklch(0.56 0.17 150)",
+      "oklch(0.9 0.06 280)"
+    ]
+  },
+  {
+    "id": "rose-gold",
+    "label": "Rose Gold",
+    "swatch": [
+      "oklch(0.56 0.17 350)",
+      "oklch(0.9 0.06 45)"
+    ]
+  },
+  {
+    "id": "emerald",
+    "label": "Emerald",
+    "swatch": [
+      "oklch(0.56 0.17 155)",
+      "oklch(0.9 0.06 90)"
+    ]
+  },
+  {
+    "id": "cyberpunk",
+    "label": "Cyberpunk",
+    "swatch": [
+      "oklch(0.56 0.17 320)",
+      "oklch(0.9 0.06 190)"
+    ]
+  },
+  {
+    "id": "vintage-paper",
+    "label": "Vintage Paper",
+    "swatch": [
+      "oklch(0.56 0.17 40)",
+      "oklch(0.9 0.06 50)"
+    ]
+  },
+  {
+    "id": "ocean-depths",
+    "label": "Ocean Depths",
+    "swatch": [
+      "oklch(0.56 0.17 220)",
+      "oklch(0.9 0.06 190)"
+    ]
+  },
+  {
+    "id": "volcanic",
+    "label": "Volcanic",
+    "swatch": [
+      "oklch(0.56 0.17 15)",
+      "oklch(0.9 0.06 30)"
+    ]
+  },
+  {
+    "id": "mint",
+    "label": "Mint",
+    "swatch": [
+      "oklch(0.56 0.17 160)",
+      "oklch(0.9 0.06 170)"
+    ]
+  },
+  {
+    "id": "peach",
+    "label": "Peach",
+    "swatch": [
+      "oklch(0.56 0.17 30)",
+      "oklch(0.9 0.06 45)"
+    ]
+  },
+  {
+    "id": "slate",
+    "label": "Slate",
+    "swatch": [
+      "oklch(0.56 0.17 230)",
+      "oklch(0.9 0.06 220)"
+    ]
+  },
+  {
+    "id": "amethyst",
+    "label": "Amethyst",
+    "swatch": [
+      "oklch(0.56 0.17 290)",
+      "oklch(0.9 0.06 260)"
+    ]
+  },
+  {
+    "id": "honeycomb",
+    "label": "Honeycomb",
+    "swatch": [
+      "oklch(0.56 0.17 70)",
+      "oklch(0.9 0.06 45)"
+    ]
+  },
+  {
+    "id": "galaxy",
+    "label": "Galaxy",
+    "swatch": [
+      "oklch(0.56 0.17 260)",
+      "oklch(0.9 0.06 220)"
+    ]
+  }
+]
