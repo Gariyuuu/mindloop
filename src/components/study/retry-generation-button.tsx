@@ -3,7 +3,8 @@
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Loader2, RefreshCw } from "lucide-react";
+import { AlertTriangle, RefreshCw } from "lucide-react";
+import { ThinkingOrb } from "thinking-orbs";
 import { retryStudySetGeneration } from "@/server/study-sets";
 
 export function RetryGenerationBanner({ studySetId, lastError }: { studySetId: string; lastError: string | null }) {
@@ -28,7 +29,7 @@ export function RetryGenerationBanner({ studySetId, lastError }: { studySetId: s
         <p className="mt-0.5 text-xs text-muted-foreground">{lastError ?? "Something went wrong generating this study set."}</p>
       </div>
       <Button size="sm" variant="outline" onClick={handleRetry} disabled={pending} className="shrink-0 gap-1.5">
-        {pending ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
+        {pending ? <ThinkingOrb state="working" size={20} aria-label="Retrying generation" /> : <RefreshCw className="size-3.5" />}
         Retry
       </Button>
     </div>
