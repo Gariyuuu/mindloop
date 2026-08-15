@@ -156,6 +156,10 @@ export const studySets = pgTable(
       difficulty: string;
     }>(),
     status: text("status").default("ready").notNull(), // generating|ready|failed
+    // Which real pipeline phase is currently running, while status ===
+    // "generating" — extract|dedupe|quality_check|embed. Null once ready/
+    // failed, or before generation has started writing phases at all.
+    currentPhase: text("current_phase"),
     lastError: text("last_error"),
     isFavorite: boolean("is_favorite").default(false).notNull(),
     isDemo: boolean("is_demo").default(false).notNull(),

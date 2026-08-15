@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { ThinkingOrb, type OrbState } from "thinking-orbs";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -11,12 +12,32 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { GenerationSettingsFields, DEFAULT_GENERATION_SETTINGS, type GenerationSettingsState } from "./generation-settings-fields";
 import { DocumentDropzone } from "./document-dropzone";
-import { generateStudySetFromText, createStudySetFromDocument } from "@/server/study-sets";
+import {
+  createStudySetFromDocument,
+  createPendingStudySet,
+  runGenerationPipelineAction,
+  getStudySetPhase,
+  type GenerationPhase,
+} from "@/server/study-sets";
 import { createPastedDocument } from "@/server/documents";
 import { Loader2, Sparkles, FileText } from "lucide-react";
 import { wordCount, estimatedStudyMinutes } from "@/lib/parsing";
 
 type Subject = { id: string; name: string; units: { id: string; name: string }[] };
+
+const PHASE_TO_ORB_STATE: Record<GenerationPhase, OrbState> = {
+  extract: "searching",
+  dedupe: "connecting",
+  quality_check: "solving",
+  embed: "weaving",
+};
+
+const PHASE_LABEL: Record<GenerationPhase, string> = {
+  extract: "Reading your material…",
+  dedupe: "Removing duplicate cards…",
+  quality_check: "Checking card quality…",
+  embed: "Indexing for the tutor…",
+};
 
 export function NewStudySetForm({ subjects, defaultTab = "paste" }: { subjects: Subject[]; defaultTab?: string }) {
   const [tab, setTab] = useState(defaultTab);
@@ -27,12 +48,28 @@ export function NewStudySetForm({ subjects, defaultTab = "paste" }: { subjects: 
   const [uploadedDoc, setUploadedDoc] = useState<{ id: string; title: string; wordCount: number } | null>(null);
   const [unitId, setUnitId] = useState<string>("none");
   const [pending, startTransition] = useTransition();
+  const [phase, setPhase] = useState<GenerationPhase | null>(null);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const router = useRouter();
 
   const words = useMemo(() => wordCount(text), [text]);
   const minutes = estimatedStudyMinutes(words);
   const selectedUnits = subjects.find((s) => s.id === subjectId)?.units ?? [];
 
+  function stopPhasePolling() {
+    if (pollRef.current) clearInterval(pollRef.current);
+    pollRef.current = null;
+    setPhase(null);
+  }
+
+  // Safety net if the component unmounts (e.g. tab switch) mid-generation —
+  // the pipeline itself keeps running server-side regardless.
+  useEffect(() => () => stopPhasePolling(), []);
+
+  // Real phase polling for the flagship "watch the actual pipeline run"
+  // story — extract -> dedupe -> quality_check -> embed. createPendingStudySet
+  // returns the set's id immediately (a fast insert, no AI call), so polling
+  // can start before the slow pipeline call is even made.
   function handleGenerateFromPaste() {
     if (words < 20) {
       toast.error("Paste at least a few sentences of study material first.");
@@ -41,8 +78,7 @@ export function NewStudySetForm({ subjects, defaultTab = "paste" }: { subjects: 
     startTransition(async () => {
       try {
         const doc = await createPastedDocument({ text, title });
-        const setId = await generateStudySetFromText({
-          text,
+        const { id: setId, settings: mergedSettings } = await createPendingStudySet({
           title: title || undefined,
           subjectId: subjectId === "none" ? undefined : subjectId,
           unitId: unitId === "none" ? undefined : unitId,
@@ -52,9 +88,18 @@ export function NewStudySetForm({ subjects, defaultTab = "paste" }: { subjects: 
             cardCount: settings.cardCount === "ai_decide" ? "ai_decide" : Number(settings.cardCount),
           },
         });
+
+        pollRef.current = setInterval(async () => {
+          const p = await getStudySetPhase(setId);
+          setPhase(p);
+        }, 900);
+
+        await runGenerationPipelineAction(setId, text, mergedSettings, title || undefined);
         router.push(`/sets/${setId}`);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Generation failed. Please try again.");
+      } finally {
+        stopPhasePolling();
       }
     });
   }
@@ -157,8 +202,16 @@ export function NewStudySetForm({ subjects, defaultTab = "paste" }: { subjects: 
 
           <div className="flex flex-col gap-2 pt-2 sm:flex-row">
             <Button type="button" disabled={words < 20 || pending} onClick={handleGenerateFromPaste} className="gap-2">
-              {pending ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
-              Generate Study Set
+              {pending ? (
+                <ThinkingOrb
+                  state={phase ? PHASE_TO_ORB_STATE[phase] : "working"}
+                  size={20}
+                  aria-label={phase ? PHASE_LABEL[phase] : "Generating study set"}
+                />
+              ) : (
+                <Sparkles className="size-4" />
+              )}
+              {pending ? (phase ? PHASE_LABEL[phase] : "Starting…") : "Generate Study Set"}
             </Button>
             <Button type="button" variant="outline" disabled={words < 20 || pending} onClick={handleGenerateSummaryFromPaste} className="gap-2">
               {pending ? <Loader2 className="size-4 animate-spin" /> : <FileText className="size-4" />}
