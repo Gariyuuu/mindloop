@@ -9,6 +9,11 @@ const isPublicRoute = createRouteMatcher([
   "/try(.*)", // guest mode
   "/api/webhooks(.*)",
   "/api/guest(.*)",
+  "/sitemap.xml",
+  "/robots.txt",
+  "/opengraph-image",
+  "/icon",
+  "/apple-icon",
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
