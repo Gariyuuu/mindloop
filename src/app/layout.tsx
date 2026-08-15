@@ -24,7 +24,7 @@ const lexend = Lexend({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://mindloop-pink.vercel.app"),
   title: {
     default: "Mindloop — Study smarter with AI-powered active recall",
     template: "%s · Mindloop",
