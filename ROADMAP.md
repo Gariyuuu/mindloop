@@ -4,8 +4,8 @@ Forward-looking; distinguish from TASKS.md (queued/tracked) — this is directio
 
 ## Near-term, low-risk
 
-- **Pin a stable deployment URL.** Highest-visibility gap: the app is live and working on Vercel but has no fixed domain/alias to share (see DEPLOYMENT.md). Either buy/attach a domain or `vercel alias set` a `<name>.vercel.app`.
-- **Minimal test coverage** for the pure-logic files (`mastery.ts`, `learn-generator.ts`, `recall-generator.ts`, `parsing/index.ts`) — see TESTING.md for the specific list. Cheap insurance against regressions in the mastery/streak math especially, since it's easy to get the "streak drops by 2, not to 0" or "single answer can only reach 'learning'" rules subtly wrong in a future edit.
+- **Pin a stable deployment URL.** Highest-visibility gap: the app is live and working on Vercel but has no fixed domain/alias to share (see DEPLOYMENT.md). Either buy/attach a domain or `vercel alias set` a chosen `*.vercel.app` name.
+- **Minimal test coverage** for the pure-logic files (`src/lib/mastery.ts`, `src/lib/study/learn-generator.ts`, `src/lib/study/recall-generator.ts`, `src/lib/parsing/index.ts`) — see TESTING.md for the specific list. Cheap insurance against regressions in the mastery/streak math especially, since it's easy to get the "streak drops by 2, not to 0" or "single answer can only reach 'learning'" rules subtly wrong in a future edit.
 - **Resolve the `package.json` version / CHANGELOG version mismatch** and decide on a versioning convention going forward (does every shipped feature bump it, or only releases?).
 - **Decide the Drizzle migration workflow** (`push` vs. `generate`+`migrate`) explicitly and document it, before the schema changes again — right now it's ambiguous whether any change to `src/db/schema.ts` has ever gone through a reviewable migration file.
 

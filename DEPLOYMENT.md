@@ -11,10 +11,10 @@ Vercel project **`mindloop`** under org/team `garywangsmes-8349s-projects` (proj
 
 ## Current status: deployed, but no stable URL
 
-**No custom domain and no `<name>.vercel.app` alias is attached to this project** — verified two ways:
+**No custom domain and no chosen `*.vercel.app` alias is attached to this project** — verified two ways:
 - `vercel domains ls` lists only `gariyuuu.com` (used by an unrelated project in this account), nothing for mindloop.
 - `vercel alias ls` (which lists every alias across the whole account) has zero entries containing "mindloop".
-- `https://mindloop.vercel.app` returns HTTP 200 but is a **different, unrelated site** ("Mindloop Solutions LLP" — confirmed via `<title>` tag) — that clean vanity name is squatted by someone else's Vercel project, not available to this one.
+- `https://mindloop.vercel.app` returns HTTP 200 but is a **different, unrelated site** ("Mindloop Solutions LLP" — confirmed via the page's title tag) — that clean vanity name is squatted by someone else's Vercel project, not available to this one.
 
 The only way to reach this app right now is a **rotating per-deployment preview/production URL** of the form `mindloop-<hash>-garywangsmes-8349s-projects.vercel.app`, which changes on every deploy. There is no fixed link to give someone.
 

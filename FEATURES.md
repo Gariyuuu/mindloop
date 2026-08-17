@@ -11,7 +11,7 @@ Feature-by-feature status, verified against real code on 2026-08-07 (route exist
 | AI flashcard generation, source-grounded | Verified (wired) | `AIProvider.extractStudySet`, `src/server/study-sets.ts` | Includes AI quality-check pass before persisting |
 | Flashcards mode | Verified (wired) | `src/app/(app)/sets/[setId]/flashcards/page.tsx`, `src/components/study/flashcards-session.tsx` | |
 | Learn mode (adaptive queue) | Verified (wired) | `src/lib/study/learn-generator.ts`, `src/components/study/learn-session.tsx` | Mastery-weighted item reuse, 5 item kinds |
-| Test mode | Verified (wired) | `src/app/(app)/sets/[setId]/test/page.tsx`, `src/components/study/test-workspace.tsx`/`test-runner.tsx` | AI-generated questions, `generateQuestionsForSet` |
+| Test mode | Verified (wired) | `src/app/(app)/sets/[setId]/test/page.tsx`, `src/components/study/test-workspace.tsx` / test-runner.tsx | AI-generated questions, `generateQuestionsForSet` |
 | Match mode | Verified (wired) | `src/app/(app)/sets/[setId]/match/page.tsx`, `src/components/study/match-game.tsx` | Uses AI-generated `matchText` short definitions |
 | Blast mode | Verified (wired) | `src/app/(app)/sets/[setId]/blast/page.tsx`, `src/components/study/blast-game.tsx` | Timed game, `recordGameScore` |
 | Written Recall mode | Verified (wired) | `src/app/(app)/sets/[setId]/recall/page.tsx`, `src/lib/study/recall-generator.ts` | AI-graded (`gradeWrittenAnswer`), not exact-match |
@@ -23,7 +23,7 @@ Feature-by-feature status, verified against real code on 2026-08-07 (route exist
 | Progress dashboard | Verified (wired) | `src/app/(app)/progress/page.tsx`, `src/components/study/progress-chart.tsx` | recharts-based |
 | Library (subjects/search/filters) | Verified (wired) | `src/app/(app)/library/page.tsx`, `src/components/study/library-browser.tsx`, `src/server/subjects.ts` | |
 | Command palette (⌘K) | Verified (wired) | `src/components/layout/command-palette.tsx` (`cmdk`) | |
-| Guest mode (no account) | Verified (wired) | `/try`, `src/app/api/guest/generate/route.ts`, `src/components/study/guest-try-form.tsx`/`guest-flashcards.tsx` | In-memory only, no persistence |
+| Guest mode (no account) | Verified (wired) | `/try`, `src/app/api/guest/generate/route.ts`, `src/components/study/guest-try-form.tsx` / guest-flashcards.tsx | In-memory only, no persistence |
 | Retry failed generation | Verified (wired) | `src/components/study/retry-generation-button.tsx`, `retryStudySetGeneration` | |
 
 ## v0.4.0 additions (committed this session, `7d8e447`)
