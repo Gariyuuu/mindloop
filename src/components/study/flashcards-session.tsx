@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -35,6 +35,9 @@ function shuffleArr<T>(arr: T[]): T[] {
 }
 
 export function FlashcardsSession({ studySetId, terms }: { studySetId: string; terms: FlashcardTerm[] }) {
+  // globals.css's prefers-reduced-motion guard is a CSS media query — it can't reach
+  // framer-motion, which animates via the Web Animations API, not CSS transitions.
+  const prefersReducedMotion = useReducedMotion();
   const [filter, setFilter] = useState<Filter>("all");
   const [order, setOrder] = useState<Order>("term_first");
   const [deck, setDeck] = useState<FlashcardTerm[]>(terms);
@@ -197,15 +200,15 @@ export function FlashcardsSession({ studySetId, terms }: { studySetId: string; t
             <AnimatePresence mode="wait">
               <motion.div
                 key={current.id}
-                initial={{ opacity: 0, x: 24 }}
+                initial={{ opacity: 0, x: prefersReducedMotion ? 0 : 24 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -24 }}
-                transition={{ duration: 0.18 }}
+                exit={{ opacity: 0, x: prefersReducedMotion ? 0 : -24 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
                 className="absolute inset-0"
               >
                 <motion.div
                   animate={{ rotateY: flipped ? 180 : 0 }}
-                  transition={{ duration: 0.35 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.35 }}
                   className="relative size-full cursor-pointer [transform-style:preserve-3d]"
                 >
                   <div className="absolute inset-0 flex flex-col items-center justify-center rounded-3xl border border-border bg-card p-8 text-center shadow-sm [backface-visibility:hidden]">

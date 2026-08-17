@@ -14,6 +14,7 @@ import { DocumentDropzone } from "./document-dropzone";
 import { generateStudySetFromText, createStudySetFromDocument } from "@/server/study-sets";
 import { createPastedDocument } from "@/server/documents";
 import { Loader2, Sparkles, FileText } from "lucide-react";
+import { ThinkingOrb } from "thinking-orbs";
 import { wordCount, estimatedStudyMinutes } from "@/lib/parsing";
 
 type Subject = { id: string; name: string; units: { id: string; name: string }[] };
@@ -157,7 +158,7 @@ export function NewStudySetForm({ subjects, defaultTab = "paste" }: { subjects: 
 
           <div className="flex flex-col gap-2 pt-2 sm:flex-row">
             <Button type="button" disabled={words < 20 || pending} onClick={handleGenerateFromPaste} className="gap-2">
-              {pending ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+              {pending ? <ThinkingOrb state="working" size={20} aria-label="Generating study set" /> : <Sparkles className="size-4" />}
               Generate Study Set
             </Button>
             <Button type="button" variant="outline" disabled={words < 20 || pending} onClick={handleGenerateSummaryFromPaste} className="gap-2">
@@ -180,7 +181,7 @@ export function NewStudySetForm({ subjects, defaultTab = "paste" }: { subjects: 
             <GenerationSettingsFields value={settings} onChange={setSettings} includeHiddenInputs={false} />
             <div className="flex flex-col gap-2 sm:flex-row">
               <Button onClick={handleGenerateFromDoc} disabled={pending} className="gap-2">
-                {pending ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+                {pending ? <ThinkingOrb state="working" size={20} aria-label="Generating study set" /> : <Sparkles className="size-4" />}
                 Generate Study Set
               </Button>
               <Button variant="outline" disabled={pending} onClick={() => router.push(`/documents/${uploadedDoc.id}/summary`)} className="gap-2">

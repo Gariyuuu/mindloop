@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { LogoMark } from "@/components/brand/logo-mark";
 import { ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { ThinkingOrb } from "thinking-orbs";
 import { createSubject } from "@/server/subjects";
 import { generateStudySetFromText } from "@/server/study-sets";
 import { createPastedDocument } from "@/server/documents";
@@ -98,7 +99,7 @@ export function OnboardingWizard() {
               className="min-h-48"
             />
             <Button onClick={handleGenerate} disabled={pending} className="w-full gap-2">
-              {pending ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+              {pending ? <ThinkingOrb state="working" size={20} aria-label="Generating your first set" /> : <Sparkles className="size-4" />}
               {pending ? "Generating your first set…" : "Generate Study Set"}
             </Button>
             <button onClick={() => router.push("/home")} className="mx-auto block text-xs text-muted-foreground underline-offset-4 hover:underline">
