@@ -55,9 +55,17 @@ function friendlyAiErrorMessage(err: unknown): string {
   return "Generation failed. This has been logged — you can retry, or edit your material and try again.";
 }
 
+/** The real, named phases runGenerationPipeline walks through, in order. Mirrored on the client to pick a ThinkingOrb state. */
+export type GenerationPhase = "extract" | "dedupe" | "quality_check" | "embed";
+
+async function setPhase(setId: string, phase: GenerationPhase) {
+  await db.update(studySets).set({ currentPhase: phase }).where(eq(studySets.id, setId));
+}
+
 /** Runs extraction + quality-control + persistence against an existing (pending or failed) study set row. */
 async function runGenerationPipeline(setId: string, text: string, settings: GenerationSettings, titleOverride?: string) {
   try {
+    await setPhase(setId, "extract");
     const extraction = await AIProvider.extractStudySet({
       text,
       depth: settings.depth,
@@ -66,9 +74,11 @@ async function runGenerationPipeline(setId: string, text: string, settings: Gene
       difficulty: settings.difficulty,
     });
 
+    await setPhase(setId, "dedupe");
     const deduped = await dedupeTermsByAlias(extraction.terms);
 
     // Quality control pass — flag + auto-fix vague/duplicate cards before persisting.
+    await setPhase(setId, "quality_check");
     const qc = await AIProvider.qualityCheckTerms(deduped.map((t) => ({ term: t.term, definition: t.definition, example: t.example })));
     const fixByTerm = new Map(qc.issues.map((i) => [i.termOrPrompt, i.fix]));
 
@@ -100,6 +110,7 @@ async function runGenerationPipeline(setId: string, text: string, settings: Gene
     // semantic tutor retrieval; the tutor works fine without it via keyword
     // search, so a failure here must never fail the whole generation.
     if (embeddingsAvailable()) {
+      await setPhase(setId, "embed");
       const vectors = await embedTermTexts(insertedTerms.map((t) => `${t.term}: ${t.definition}`));
       if (vectors) {
         await Promise.all(
@@ -110,7 +121,7 @@ async function runGenerationPipeline(setId: string, text: string, settings: Gene
 
     await db
       .update(studySets)
-      .set({ title: titleOverride ?? extraction.suggestedTitle, status: "ready", lastError: null })
+      .set({ title: titleOverride ?? extraction.suggestedTitle, status: "ready", lastError: null, currentPhase: null })
       .where(eq(studySets.id, setId));
   } catch (err) {
     const message = friendlyAiErrorMessage(err);
@@ -118,7 +129,7 @@ async function runGenerationPipeline(setId: string, text: string, settings: Gene
     const fallbackTitle = current?.title === "Generating…" ? deriveFallbackTitle(text) : undefined;
     await db
       .update(studySets)
-      .set({ status: "failed", lastError: message, ...(fallbackTitle ? { title: fallbackTitle } : {}) })
+      .set({ status: "failed", lastError: message, currentPhase: null, ...(fallbackTitle ? { title: fallbackTitle } : {}) })
       .where(eq(studySets.id, setId));
     throw new Error(message);
   }
@@ -128,9 +139,9 @@ async function runGenerationPipeline(setId: string, text: string, settings: Gene
   revalidatePath(`/sets/${setId}`);
 }
 
-/** Core pipeline: text -> AI extraction -> quality pass -> persisted study set. Shared by paste-text and document flows. */
-export async function generateStudySetFromText(input: {
-  text: string;
+/** Fast insert only — no AI call. Returns the pending set's id immediately so a
+ *  client can start polling getStudySetPhase() before the slow pipeline runs. */
+export async function createPendingStudySet(input: {
   title?: string;
   subjectId?: string;
   unitId?: string;
@@ -153,8 +164,37 @@ export async function generateStudySetFromText(input: {
     })
     .returning();
 
-  await runGenerationPipeline(pendingSet.id, input.text, settings, input.title);
-  return pendingSet.id;
+  return { id: pendingSet.id, settings };
+}
+
+/** Runs the slow AI pipeline against an already-created pending set (see createPendingStudySet). */
+export async function runGenerationPipelineAction(
+  setId: string,
+  text: string,
+  settings: GenerationSettings,
+  titleOverride?: string
+) {
+  await runGenerationPipeline(setId, text, settings, titleOverride);
+}
+
+/** Poll target while status === "generating" — returns the real current phase, or null once done/not started. */
+export async function getStudySetPhase(studySetId: string): Promise<GenerationPhase | null> {
+  const set = await db.query.studySets.findFirst({ where: eq(studySets.id, studySetId) });
+  return (set?.currentPhase as GenerationPhase | null) ?? null;
+}
+
+/** Core pipeline: text -> AI extraction -> quality pass -> persisted study set. Shared by paste-text and document flows. */
+export async function generateStudySetFromText(input: {
+  text: string;
+  title?: string;
+  subjectId?: string;
+  unitId?: string;
+  sourceDocumentId?: string;
+  settings?: Partial<GenerationSettings>;
+}) {
+  const { id, settings } = await createPendingStudySet(input);
+  await runGenerationPipeline(id, input.text, settings, input.title);
+  return id;
 }
 
 /** Retries generation for a study set that previously failed, reusing its original source document and settings. */

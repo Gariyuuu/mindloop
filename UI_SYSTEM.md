@@ -20,15 +20,15 @@ Three font variables set on `<html>` in `src/app/layout.tsx`:
 Every color token is defined in `oklch(...)` space, in two independent, stackable layers:
 
 1. **Light/dark mode** — via `next-themes` (`ThemeProvider attribute="class"`), toggling a `.dark` class on `<html>`. `defaultTheme="system"`.
-2. **Color theme** — via `ColorThemeProvider` (`src/components/color-theme-provider.tsx`), setting `data-theme="<value>"` on the root element, independent of light/dark. There's a `NO_FLASH_COLOR_THEME_SCRIPT` inline `<script>` in `layout.tsx` (runs before paint) to avoid a flash-of-wrong-theme on load.
+2. **Color theme** — via `ColorThemeProvider` (`src/components/color-theme-provider.tsx`), setting `data-theme="<value>"` on the root element, independent of light/dark. There's a `NO_FLASH_COLOR_THEME_SCRIPT` inline script in the root layout (runs before paint) to avoid a flash-of-wrong-theme on load.
 
 These compose: e.g. `.dark[data-theme="kyoto"] { ... }` selectors exist in `src/app/theme-palettes-extra.css` for every non-default theme, defining the full token set (`--background`, `--foreground`, `--card`, `--popover`, `--primary`, `--secondary`, `--muted`, `--accent`, `--destructive`, `--border`, `--input`, `--ring`, `--chart-1..5`, `--sidebar*`) twice — once for light, once under `.dark`.
 
-**25 color themes total**, in two tiers (`COLOR_THEMES` in `color-theme-provider.tsx`):
+**25 color themes total**, in two tiers (`COLOR_THEMES` in `src/components/color-theme-provider.tsx`):
 - **5 original** (`hasBackground: false`): Mindloop (default), Tokyo Night, Sakura, Forest, Sunset — palette only, no background image.
-- **20 generated** (`hasBackground: true`, v0.4.0): Kyoto, Nordic, Desert, Midnight, Coral Reef, Lavender Fields, Autumn, Aurora, Rose Gold, Emerald, Cyberpunk, Vintage Paper, Ocean Depths, Volcanic, Mint, Peach, Slate, Amethyst, Honeycomb, Galaxy — each also sets `--theme-bg-image: url(/theme-backgrounds/<id>.png)`, applied to `body` in `globals.css` (`background-image: var(--theme-bg-image, none); background-repeat: repeat; background-attachment: fixed;`). Backgrounds are tileable, procedurally generated (not stock art) — see `scripts/generate-theme-assets.ts` (8 pattern types: dots/grid/diagonal/waves/hex/confetti/topo/leaves).
+- **20 generated** (`hasBackground: true`, v0.4.0): Kyoto, Nordic, Desert, Midnight, Coral Reef, Lavender Fields, Autumn, Aurora, Rose Gold, Emerald, Cyberpunk, Vintage Paper, Ocean Depths, Volcanic, Mint, Peach, Slate, Amethyst, Honeycomb, Galaxy — each also sets `--theme-bg-image: url(/theme-backgrounds/<id>.png)`, applied to `body` in `src/app/globals.css` (`background-image: var(--theme-bg-image, none); background-repeat: repeat; background-attachment: fixed;`). Backgrounds are tileable, procedurally generated (not stock art) — see `scripts/generate-theme-assets.ts` (8 pattern types: dots/grid/diagonal/waves/hex/confetti/topo/leaves).
 
-Don't hand-edit `theme-palettes-extra.css` or the theme PNGs — regenerate via the script (see FILE_MAP.md / CLAUDE.md).
+Don't hand-edit `src/app/theme-palettes-extra.css` or the theme PNGs — regenerate via the script (see FILE_MAP.md / CLAUDE.md).
 
 Brand accent colors also exist as flat hex constants (not theme-dependent): `--color-loop-violet` (#8b5cf6), `--color-loop-indigo` (#6366f1), `--color-loop-amber` (#f59e0b), `--color-loop-emerald` (#10b981), `--color-loop-rose` (#f43f5e).
 
@@ -36,7 +36,7 @@ Brand accent colors also exist as flat hex constants (not theme-dependent): `--c
 
 Everything derives from one `--radius` custom property: `--radius-sm` = 0.6×, `--radius-md` = 0.8×, `--radius-lg` = 1×, `--radius-xl` = 1.4×, up to `--radius-4xl` = 2.6×. Change the single `--radius` value to rescale the whole app's corner rounding.
 
-## Component conventions (observed from `button.tsx`, generalize across `ui/`)
+## Component conventions (observed from `src/components/ui/button.tsx`, generalize across `src/components/ui/`)
 
 - Variants via `cva`: `default | outline | secondary | ghost | destructive | link`.
 - Sizes: `default | xs | sm | lg | icon | icon-xs | icon-sm | icon-lg` — icon-only buttons get dedicated square sizes rather than padding hacks.
@@ -47,8 +47,8 @@ Everything derives from one `--radius` custom property: `--radius-sm` = 0.6×, `
 ## Motion / feedback
 
 - `framer-motion` is a dependency (used for animated transitions — not exhaustively audited per-component in this pass).
-- Toasts: `sonner` (`richColors`, `position="bottom-right"`, mounted once in `layout.tsx`).
-- Tooltips: Radix Tooltip, `delayDuration={200}` globally via `TooltipProvider` in `layout.tsx`.
+- Toasts: `sonner` (`richColors`, `position="bottom-right"`, mounted once in the root layout).
+- Tooltips: Radix Tooltip, `delayDuration={200}` globally via `TooltipProvider` in the root layout.
 - `users.animations_enabled` / `sound_enabled` exist as per-user settings fields (see DATABASE.md) — implies animations/sound are meant to be toggleable, though this pass didn't trace every consumer of those flags.
 
 ## Rich content rendering

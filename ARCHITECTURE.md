@@ -13,7 +13,7 @@ Verified directly against the source tree on 2026-08-07.
 
 ## Request flow / route groups
 
-- `src/app/(app)/*` — the authenticated app shell. `src/app/(app)/layout.tsx` renders `Sidebar` + `TopBar` + `CommandPalette` around every page. Every page under this layout calls `getOrCreateUser()` itself (deliberately not hoisted to the layout — see comment in `layout.tsx`: RSC layout/page trees render as independent concurrent trees in Next.js, not sequentially, so a shared call in the layout could race with a page's own call).
+- `src/app/(app)/*` — the authenticated app shell. `src/app/(app)/layout.tsx` renders `Sidebar` + `TopBar` + `CommandPalette` around every page. Every page under this layout calls `getOrCreateUser()` itself (deliberately not hoisted to the layout — see comment in that same layout.tsx: RSC layout/page trees render as independent concurrent trees in Next.js, not sequentially, so a shared call in the layout could race with a page's own call).
 - `src/app/page.tsx`, `/try`, `/sign-in`, `/sign-up`, `/updates` — public routes (see `isPublicRoute` matcher in `src/proxy.ts`, Next 16's renamed `middleware.ts`).
 - `src/app/api/*` — route handlers: `documents/upload` (file parsing), `guest/generate` (no-auth, no-persistence guest flow), `tutor/chat` (streaming), `webhooks/clerk` (svix-verified).
 - Auth gate: `src/proxy.ts` runs `clerkMiddleware` on every non-public route/asset, redirecting unauthenticated users to sign-in.
@@ -69,6 +69,20 @@ The system prompt (built in `AIProvider.streamTutorChat`) enforces: stay grounde
 5. Insert `terms` rows; best-effort embed them (`embedTermTexts`) if `OPENAI_API_KEY` is set — failure here never fails the whole generation.
 6. Flip the study set to `status: "ready"`.
 On any failure, the set is marked `status: "failed"` with a human-readable `lastError` (`friendlyAiErrorMessage` pattern-matches billing/rate-limit/auth errors into friendlier text) and a retry path exists (`retryStudySetGeneration`, reuses the original source document).
+
+### Phase tracking + live UI polling [Verified 2026-08-16, branch `chore/pipeline-phases`, commit `e70fda6`, not yet merged to `main`]
+
+The four steps above each write their name (`extract|dedupe|quality_check|embed`) to a new `study_sets.current_phase` column before running, cleared back to `null` on both success and failure. `generateStudySetFromText` is now composed from `createPendingStudySet` (fast insert, returns the id immediately) + `runGenerationPipelineAction` (the slow part) — behavior for existing callers (upload/onboarding) is unchanged. The paste flow (`src/components/study/new-study-set-form.tsx`) is the only caller updated to use the new split: it calls `createPendingStudySet` first, then polls `getStudySetPhase` every 900ms and maps the live phase onto a `ThinkingOrb` visual state (searching/connecting/solving/weaving), with the phase name always shown as text alongside the orb. Upload/onboarding/retry buttons are untouched and still show a single generic "working" state. Per the commit's own message, the real end-to-end phase transition has **not been visually confirmed against a live generation** (avoided a paid AI call) — only via source review and `tsc`/`lint`/`build`.
+
+A separate, unmerged sibling branch `chore/polish` (commits `3d4d831`, `17bc1fc`) also touches generation loading UI (adds `ThinkingOrb`s more broadly) and a flashcard flip-animation `prefers-reduced-motion` fix, but was deliberately kept unreconciled with the phase-tracking work above — see `TASKS.md` current task.
+
+## Read-path resilience [Verified 2026-08-16, `main` commit `dfae3c7`]
+
+`src/db/index.ts` exports `safeQuery(fn, fallback)`; every exported function in `src/server/queries.ts` (the read module backing home, library, progress, `sets/[setId]` and its study-mode subroutes, and tutor) is wrapped in it, so a Neon hiccup returns an empty/null/zeroed default instead of crashing the page. Server Actions in `src/server/{study-sets,documents,sessions,subjects,summaries,settings}.ts` are deliberately **not** wrapped — those are write paths (or reads gating a write), where a failure should still surface rather than silently no-op.
+
+## SEO / metadata [Verified 2026-08-16, `main` commits `49b0650`/`5bdb083`/`2e44f09`]
+
+`robots.txt` and a sitemap were added, `metadataBase` was fixed to fall back to the production URL rather than `localhost`, and the new metadata routes were allowlisted in `src/proxy.ts` (so the auth middleware doesn't gate them behind sign-in).
 
 ## Document parsing
 
