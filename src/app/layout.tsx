@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 const lexend = Lexend({
-  variable: "--font-display",
+  variable: "--font-lexend",
   subsets: ["latin"],
   weight: ["500", "600", "700"],
 });
