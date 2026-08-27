@@ -75,7 +75,7 @@ function paletteCSS(r: ThemeRecipe): string {
   --accent-foreground: oklch(0.32 0.08 ${a});
   --destructive: oklch(0.58 0.22 25);
   --border: oklch(0.9 0.02 ${p});
-  --input: oklch(0.9 0.02 ${p});
+  --input: oklch(0.600 0.02 ${p});
   --ring: oklch(0.56 0.17 ${p});
   --chart-1: oklch(0.56 0.17 ${p});
   --chart-2: oklch(0.65 0.15 ${a});
@@ -110,7 +110,7 @@ function paletteCSS(r: ThemeRecipe): string {
   --accent-foreground: oklch(0.88 0.09 ${a});
   --destructive: oklch(0.68 0.2 20);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --input: oklch(0.600 0.02 ${p});
   --ring: oklch(0.72 0.16 ${p});
   --chart-1: oklch(0.72 0.16 ${p});
   --chart-2: oklch(0.74 0.14 ${a});
