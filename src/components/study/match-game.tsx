@@ -155,7 +155,7 @@ export function MatchGame({ studySetId, terms, bestTimeMs }: { studySetId: strin
               disabled={isMatched}
               onClick={() => handleTileClick(tile)}
               className={cn(
-                "min-h-20 rounded-xl border p-3 text-left text-xs font-medium transition-all",
+                "min-h-20 rounded-xl border p-3 text-left text-xs font-medium transition-[color,background-color,border-color,opacity,transform]",
                 isMatched && "pointer-events-none scale-95 border-emerald-300 bg-emerald-500/10 text-emerald-600 opacity-40",
                 isSelected && "border-primary bg-primary/10",
                 isWrong && "animate-shake border-rose-400 bg-rose-500/10 text-rose-600",
