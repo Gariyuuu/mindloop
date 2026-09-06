@@ -250,13 +250,13 @@ export function FlashcardsSession({ studySetId, terms }: { studySetId: string; t
             </Button>
             <div className="flex gap-2">
               <Button variant="outline" className={cn("border-rose-300 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950")} onClick={() => mark("dont_know")}>
-                Don&apos;t know <kbd className="ml-1.5 text-[10px] opacity-60">1</kbd>
+                Don&apos;t know <kbd className="ml-1.5 text-xs opacity-60">1</kbd>
               </Button>
               <Button variant="outline" className={cn("border-amber-300 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950")} onClick={() => mark("unsure")}>
-                Unsure <kbd className="ml-1.5 text-[10px] opacity-60">2</kbd>
+                Unsure <kbd className="ml-1.5 text-xs opacity-60">2</kbd>
               </Button>
               <Button variant="outline" className={cn("border-emerald-300 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950")} onClick={() => mark("know")}>
-                Know <kbd className="ml-1.5 text-[10px] opacity-60">3</kbd>
+                Know <kbd className="ml-1.5 text-xs opacity-60">3</kbd>
               </Button>
             </div>
             <Button variant="outline" size="icon" onClick={goNext} disabled={index >= deck.length - 1}>

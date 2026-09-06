@@ -67,7 +67,7 @@ export function SettingsForm({ initial }: { initial: UserSettings }) {
                     <span className="absolute inset-y-0 right-0 w-1/2" style={{ background: t.swatch[1] }} />
                     {active && <Check className="relative z-10 size-3.5 text-white drop-shadow" />}
                   </span>
-                  <span className="text-[11px] text-muted-foreground">{t.label}</span>
+                  <span className="text-xs text-muted-foreground">{t.label}</span>
                 </button>
               );
             })}

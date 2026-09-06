@@ -31,3 +31,47 @@ Verified: read every file involved in the 17 uncommitted changes, confirmed the 
 Re-verified the whole doc set against real repo state and found significant drift: four feature commits had landed since the 2026-08-07 pass (`dfae3c7` safeQuery read-path fallback; `49b0650`/`5bdb083`/`2e44f09` robots/sitemap/metadataBase fix, all now on `main`), plus the checked-out branch had moved to `chore/pipeline-phases` (`e70fda6` — generation-pipeline phase tracking wired to a `ThinkingOrb` polling UI, new `studySets.currentPhase` column, applied via `drizzle-kit push`), with a second unmerged sibling branch `chore/polish` (Thinking Orbs + a reduced-motion fix) sitting alongside it, deliberately unreconciled per `e70fda6`'s own commit message. Updated `HANDOFF.md`, `PROJECT_STATE.md`, `TASKS.md`, `CLAUDE.md`, `ARCHITECTURE.md`, and `DATABASE.md` to reflect this (merged in, did not replace, the 2026-08-07 content). Added current task `T-001`: live-verify the phase-polling UI against a real AI generation (never done — the author avoided the paid API call) and decide on merging/reconciling the two open branches. No secrets found. No code changed. Working tree confirmed clean before and after.
 
 **Next session should start at:** HANDOFF.md, then `TASKS.md` current task `T-001`.
+
+## 2026-09-05 — W5 group UI/UX polish pass (`/overhaul`)
+
+Presentation only. No story content, questions, learning logic or backend
+behaviour was changed; no feature added or removed.
+
+Adopted **`~/Projects/.design-system/families/narrative.css` v1.0**, a new
+family layer in the portfolio design system (`MASTER.css -> families/ ->
+overrides/ -> project globals`). It is vendored, not imported — re-vendor from
+the source, never patch the local copy. It owns three axes shared across the
+eleven W5 repos and nothing else:
+
+- **Dialogue / text presentation** — a 66ch reading measure (`--dlg-measure`),
+  the nameplate (`.w5-dialogue-name`, filled for a voiced speaker and unfilled
+  via `[data-voice="inner"]`), the continue affordance, the typewriter caret,
+  and the shared reveal-pacing band `--dlg-reveal-min/max` (8-46ms).
+- **Progress & streak feedback** — `.w5-meter` / `.w5-meter-fill` at one fill
+  duration and easing (420ms ease-out), `.w5-streak` with a single 320ms pop on
+  change that never loops.
+- **Character-art framing** — `.w5-portrait`: one crop, one opaque ring plus an
+  ink hairline, and a ground washed from the character's own accent.
+
+The layer carries **no colour**. It names slots (`--dlg-accent`, `--prog-fill`,
+`--portrait-ring-color`, ...) that this project fills from its own palette, so
+nothing here changed a colour the app already shipped.
+**This repo's changes** (`src/`):
+- `components/ui/progress.tsx` — track raised from `h-1` to the family's 8px and
+  `transition-all` replaced with the enumerated transform transition at the
+  shared 420ms ease-out (MASTER's G10 rule). This is what makes a study
+  session's progress read as filling rather than jumping.
+- `components/study/stat-tile.tsx` — gained a `live` flag for the one stat that
+  can be *lost* (the streak); `/home` and `/progress` pass it.
+- `components/study/tutor-chat.tsx` — the tutor's replies are the longest prose
+  in the app and were set to 85% of a 3xl column, about 82ch. Capped at
+  `--dlg-measure` with the family's reading leading; a user's own short message
+  keeps its natural bubble width. The bare spinner in a pending bubble became a
+  labelled `role="progressbar"` with "Thinking…", so it is both announced and
+  exempt from the reduced-motion clamp.
+- **12px type floor**: 13 `text-[10px]/[11px]` utilities raised to `text-xs`.
+- `globals.css` — slot fills, so the dark block and every extra palette re-tint
+  the meters for free.
+
+**Verified**: `tsc --noEmit` clean, `eslint` clean, `next build` clean;
+nameplate and meter contrast measured against the real production bundle.

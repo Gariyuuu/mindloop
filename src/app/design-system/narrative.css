@@ -1,0 +1,361 @@
+/* VENDORED from ~/Projects/.design-system/families/narrative.css v1.0 — do not edit here.
+ * Source of truth is the portfolio narrative family layer. Re-vendor, never patch in place. */
+/* ============================================================================
+ * NARRATIVE — STORY GAMES, LEARNING & MICRO-APPS      family layer, v1.0
+ * MASTER.css -> families/narrative.css -> overrides/<project>.css -> globals
+ * Load AFTER MASTER.css, BEFORE the project's own rules.
+ *
+ * Class prefix is `w5-`: this family was cut for group W5 in OVERHAUL-GROUPS.md
+ * (anime-sim, chibi-links, click-to-send, engo, heartbreak-academy, latticework,
+ * mindloop, pixel-garden, sakura-days, unwritten-murder, yuu-dashboard). The
+ * prefix is kept because it is already threaded through those repos' markup and
+ * a rename buys nothing but churn; read it as "the narrative family", not as a
+ * window number that expires.
+ *
+ * Scope: the three axes this group shares and nothing else.
+ *   A. DIALOGUE / TEXT PRESENTATION  (--dlg-*, .w5-dialogue*)
+ *   B. PROGRESS & STREAK FEEDBACK    (--prog-*, .w5-meter*, .w5-streak*)
+ *   C. CHARACTER ART FRAMING         (--portrait-*, .w5-portrait*)
+ *
+ * WHY A FAMILY LAYER AND NOT PER-PROJECT TASTE:
+ * anime-sim, heartbreak-academy, sakura-days and unwritten-murder each author
+ * their own dialogue box; engo, latticework, mindloop and pixel-garden each
+ * author their own progress/streak meter. Eight independent takes on two
+ * problems is exactly the drift MASTER exists to stop — but these are not
+ * portfolio-wide concerns (a research study has no dialogue box), so they
+ * belong in a family layer, not in MASTER: a 3D world, a docs site and a
+ * finance tracker all have no use for a dialogue box.
+ *
+ * DELIBERATELY NO COLOUR. Every project keeps its own palette. This layer
+ * only fixes MEASURE, RHYTHM, GEOMETRY and MOTION — the parts that were
+ * inconsistent for no reason. Colour hooks are named slots the project fills.
+ *
+ * PLAIN CSS ON PURPOSE. Four W5 projects are single-file HTML builds with no
+ * build step; this file must be inlineable verbatim into a <style> block.
+ * No @apply, no Tailwind directives, no nesting.
+ *
+ * EVERY MASTER TOKEN IS READ WITH A FALLBACK, and that is not defensive
+ * style -- it is a measured bug fix. unwritten-murder does not vendor
+ * MASTER.css (it has its own Hallmark token file), so --duration was
+ * undefined there. An undefined var() inside a multi-part `transition`
+ * shorthand invalidates the WHOLE declaration at computed-value time: the
+ * meter's fill resolved to `transition-duration: 0s` and jumped instead of
+ * filling, while the CSS read as correct in source. Caught by measuring
+ * computed styles against each project's real production bundle, not by
+ * reading the file. A group layer cannot assume its consumers loaded the
+ * portfolio master; the fallbacks are the master's own values.
+ * ========================================================================= */
+
+@layer tokens {
+  :root {
+    /* ---- A · DIALOGUE -------------------------------------------------
+     * MEASURE is the finding. Every dialogue box in the group was sized by
+     * its container, not by its text: anime-sim ran max-w-5xl (1024px ≈
+     * 130ch at 16px), heartbreak-academy and sakura-days similar. UI/UX Pro
+     * Max typography guidance and every typesetting source agree the band is
+     * 45-75ch; a 130ch VN line makes the eye lose its place on the return
+     * sweep, which is precisely the failure a story box cannot afford.
+     * 66ch sits mid-band and still fills a laptop viewport at the sizes
+     * below, so no box gets visibly narrower on desktop — it gets correct. */
+    --dlg-measure: 66ch;
+
+    /* Body copy in a dialogue box is READ, not scanned: it is set one notch
+     * larger and looser than UI text. 1.0625rem/1.65 measured comfortable at
+     * the 66ch measure. */
+    --dlg-size: 1.0625rem;      /* 17px */
+    --dlg-size-sm: 1rem;        /* 16px — narrow viewports */
+    --dlg-leading: 1.65;
+    --dlg-tracking: 0.005em;
+
+    /* PACING. The typewriter reveal is a shared mechanic. These are the
+     * per-character intervals at the slowest and fastest user settings; a
+     * project maps its own speed slider across the range. The floor is 8ms
+     * (below that the reveal is indistinguishable from instant and only
+     * costs timers) and the ceiling is 46ms (above that reading outpaces the
+     * reveal and the player just mashes to skip). */
+    --dlg-reveal-min: 8ms;
+    --dlg-reveal-max: 46ms;
+    /* Auto-advance hold AFTER a line completes. 1.4s was the group plurality
+     * and reads correctly; named so it stops being a magic number. */
+    --dlg-autoadvance: 1400ms;
+
+    --dlg-pad-y: 1.25rem;
+    --dlg-pad-x: 1.5rem;
+    --dlg-radius: var(--radius-md, 0.5rem);
+    --dlg-surface: var(--background, canvas);
+    --dlg-ink: var(--foreground, canvastext);
+    --dlg-border: currentColor;      /* project fills */
+    --dlg-accent: var(--ring, currentColor);   /* nameplate fill; project fills */
+    --dlg-accent-ink: var(--accent-ink, canvas);
+    /* Ground for the UNFILLED nameplate variant. Transparent is right when the
+     * plate sits inline in a transcript. It is WRONG when the plate straddles
+     * the dialogue box's top edge — half of it then lands on the scene behind
+     * the box, and on a dark scene the label disappears entirely. Caught in
+     * anime-sim in a real playthrough: the "Inner thought" plate rendered as an
+     * empty outlined box. A project that overlaps the edge sets this to its
+     * own box surface. */
+    --dlg-name-ground: transparent;
+
+    /* ---- B · PROGRESS & STREAK ----------------------------------------
+     * "Satisfying but not loud" is a duration-and-count decision, not a
+     * colour one. Fills EASE OUT over 420ms (long enough to read as motion
+     * along the bar rather than a jump — MASTER's 150ms UI duration is for
+     * state changes, and a filling meter is not a state change); celebration
+     * pops run ONCE for 320ms and never loop. Nothing in this group pulses
+     * indefinitely: an infinite loop next to text you are trying to read is
+     * the loudest thing an interface can do. */
+    --prog-track-h: 0.5rem;
+    --prog-track-h-sm: 0.25rem;
+    --prog-radius: var(--radius-full, 9999px);
+    --prog-fill-duration: 420ms;
+    --prog-fill-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --prog-pop-duration: 320ms;
+    --prog-track: color-mix(in srgb, currentColor 14%, transparent);
+    --prog-fill: currentColor;       /* project fills */
+
+    /* ---- C · CHARACTER ART FRAMING ------------------------------------
+     * One crop, one border weight, one ground. The group had four: a 4px
+     * paper ring (anime-sim), a hairline, a bare square, and none. The frame
+     * exists to separate art frombackdrop at anybackdrop luminance, so it is an
+     * OPAQUE ring in the surface colour plus a hairline of ink — readable on
+     * a dark scene and a light menu without changing per screen. */
+    --portrait-radius: var(--radius-lg, 0.625rem);
+    --portrait-ring: 3px;            /* opaque surface ring */
+    --portrait-ring-color: var(--background, canvas);
+    --portrait-edge: 1px;            /* ink hairline outside the ring */
+    --portrait-edge-color: color-mix(in srgb, var(--foreground, canvastext) 55%, transparent);
+    /* Art sits on a wash of the character's own accent so a flat sprite has a
+     * ground without a hand-picked background per character. 18% measured as
+     * the point where the wash reads as intentional and still lets a
+     * mid-tone sprite hold its edges. */
+    --portrait-wash: 18%;
+    --portrait-size: 8rem;
+    --portrait-size-lg: 11rem;
+  }
+}
+
+@layer base {
+  /* ---- A · DIALOGUE ------------------------------------------------- */
+
+  /* The box. Width is capped by MEASURE, not by the layout. */
+  .w5-dialogue {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--dlg-measure);
+    margin-inline: auto;
+    padding: var(--dlg-pad-y) var(--dlg-pad-x);
+    border-radius: var(--dlg-radius);
+    background: var(--dlg-surface);
+    color: var(--dlg-ink);
+  }
+
+  /* Body copy. `text-wrap: pretty` kills the one-word last line that makes a
+   * VN box look broken when the reveal lands on it. */
+  .w5-dialogue-text {
+    font-size: var(--dlg-size);
+    line-height: var(--dlg-leading);
+    letter-spacing: var(--dlg-tracking);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 40rem) {
+    .w5-dialogue-text { font-size: var(--dlg-size-sm); }
+  }
+
+  /* NAMEPLATE. A speaker name is a LABEL, not a first line of body copy —
+   * setting it as bold body text (the group's previous plurality) makes the
+   * eye read it as dialogue and then correct. It gets its own plate: filled,
+   * uppercase, tracked, and sitting on the box edge so the association is
+   * spatial rather than typographic. */
+  .w5-dialogue-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.1875rem 0.625rem;
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--dlg-accent);
+    color: var(--dlg-accent-ink);
+    font-size: var(--text-xs, 0.75rem);
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Unvoiced narration / inner monologue: same slot, no fill — a plate with
+   * a fill reads as "somebody said this". */
+  .w5-dialogue-name[data-voice="inner"] {
+    background: var(--dlg-name-ground);
+    color: color-mix(in srgb, var(--dlg-ink) 62%, transparent);
+    border: 1px dashed currentColor;
+    font-style: italic;
+  }
+
+  /* CONTINUE AFFORDANCE. One shared shape: a caret at the trailing edge that
+   * drifts on its axis. It appears only when the line is fully revealed, so
+   * it also carries "the reveal is done" — the single most-asked question in
+   * a typewriter box. */
+  .w5-continue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: var(--text-xs, 0.75rem);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.65;
+  }
+  .w5-continue-caret {
+    display: inline-block;
+    animation: w5-nudge 1.6s ease-in-out infinite;
+  }
+  @keyframes w5-nudge {
+    0%, 100% { transform: translateX(0); }
+    50%      { transform: translateX(3px); }
+  }
+
+  /* Typewriter cursor. Steps, not a fade — a fading block cursor reads as a
+   * rendering glitch at small sizes. */
+  .w5-caret {
+    display: inline-block;
+    width: 0.5ch;
+    margin-left: 0.08em;
+    background: currentColor;
+    animation: w5-blink 1s steps(1) infinite;
+  }
+  @keyframes w5-blink {
+    0%, 49%   { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  /* ---- B · PROGRESS & STREAK ---------------------------------------- */
+
+  .w5-meter {
+    display: block;
+    width: 100%;
+    height: var(--prog-track-h);
+    border-radius: var(--prog-radius);
+    background: var(--prog-track);
+    overflow: hidden;
+  }
+  .w5-meter[data-size="sm"] { height: var(--prog-track-h-sm); }
+
+  .w5-meter-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--prog-fill);
+    /* width is the animated property and is NOT in --transition-ui by
+     * design (see MASTER § The G10 rule) — enumerated here per element. */
+    transition: width var(--prog-fill-duration) var(--prog-fill-ease),
+                background-color var(--duration, 150ms) var(--ease, ease);
+  }
+
+  /* Streak / count chip. */
+  .w5-streak {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    padding: 0.1875rem 0.5rem;
+    border-radius: var(--radius-full, 9999px);
+    font-size: var(--text-xs, 0.75rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+  }
+  /* ONE pop, on change. Driven by a data attribute the project toggles, so
+   * the celebration fires on the event and not on every render. */
+  .w5-streak[data-bump="true"] {
+    animation: w5-pop var(--prog-pop-duration) var(--ease-physical, cubic-bezier(0.34, 1.56, 0.64, 1)) 1;
+  }
+  @keyframes w5-pop {
+    0%   { transform: scale(1); }
+    45%  { transform: scale(1.14); }
+    100% { transform: scale(1); }
+  }
+
+  /* Milestone flash for a completed meter — one sweep, then done. */
+  .w5-meter[data-complete="true"] .w5-meter-fill {
+    animation: w5-meter-flash var(--prog-pop-duration) var(--ease, ease) 1;
+  }
+  @keyframes w5-meter-flash {
+    0%, 100% { filter: none; }
+    50%      { filter: brightness(1.35); }
+  }
+
+  /* ---- C · CHARACTER ART FRAMING ------------------------------------ */
+
+  .w5-portrait {
+    position: relative;
+    display: flex;
+    align-items: flex-end;      /* faces read better bottom-anchored in a crop */
+    justify-content: center;
+    width: var(--portrait-size);
+    height: var(--portrait-size);
+    overflow: hidden;
+    border-radius: var(--portrait-radius);
+    /* Ring + hairline in one box-shadow: no layout cost, no extra element,
+     * and it cannot push the art off-centre the way a border does. */
+    box-shadow:
+      0 0 0 var(--portrait-ring) var(--portrait-ring-color),
+      0 0 0 calc(var(--portrait-ring) + var(--portrait-edge)) var(--portrait-edge-color);
+    /* --portrait-accent is set per character by the project. */
+    background: color-mix(in srgb, var(--portrait-accent, var(--dlg-accent)) var(--portrait-wash), var(--background));
+  }
+  /* The large frame is a DESKTOP size. Below 40rem it falls back to the base
+   * size rather than eating the dialogue box's vertical room on a phone —
+   * the group's previous handling of this was four different sm: breakpoints. */
+  .w5-portrait[data-size="lg"] {
+    width: var(--portrait-size);
+    height: var(--portrait-size);
+  }
+  @media (min-width: 40rem) {
+    .w5-portrait[data-size="lg"] {
+      width: var(--portrait-size-lg);
+      height: var(--portrait-size-lg);
+    }
+  }
+  .w5-portrait > img,
+  .w5-portrait > svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;   /* one crop rule: keep the head */
+  }
+
+  /* Expression / role tag under the frame. */
+  .w5-portrait-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--radius-full, 9999px);
+    font-size: var(--text-xs, 0.75rem);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+}
+
+/* ---- Reduced motion -------------------------------------------------------
+ * UNLAYERED, mirroring MASTER: these must beat the group's own layered rules.
+ * The caret is NOT frozen mid-blink to invisible — it resolves to VISIBLE,
+ * because it is the only signal that a line is still revealing (MASTER's
+ * "killing an animation whose final keyframe is opacity:0" trap, exactly).
+ * -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .w5-continue-caret,
+  .w5-streak[data-bump="true"],
+  .w5-meter[data-complete="true"] .w5-meter-fill {
+    animation: none;
+  }
+  .w5-caret {
+    animation: none;
+    opacity: 1;
+  }
+  .w5-meter-fill {
+    transition-duration: 0.01ms;
+  }
+}

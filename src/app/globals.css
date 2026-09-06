@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./design-system/master.css";
+@import "./design-system/narrative.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./theme-palettes-extra.css";
@@ -89,6 +90,16 @@
   --sidebar-accent-foreground: oklch(0.3 0.05 290);
   --sidebar-border: oklch(0.91 0.015 290);
   --sidebar-ring: oklch(0.62 0.19 290);
+
+  /* ---- W5 GROUP LAYER · slot fills ----------------------------------------
+   * families/narrative.css names the slots; mindloop fills them from its own tokens,
+   * so the dark block and every extra palette re-tint the meters for free. */
+  --prog-track: var(--muted);
+  --prog-fill: var(--primary);
+  --dlg-surface: var(--card);
+  --dlg-ink: var(--card-foreground);
+  --dlg-accent: var(--primary);
+  --dlg-accent-ink: var(--primary-foreground);
 }
 
 .dark {

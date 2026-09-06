@@ -122,7 +122,7 @@ export function DocumentDropzone({
       )}
 
       {fileName && stage !== "idle" && (
-        <div className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
           <FileText className="size-3" /> {fileName}
         </div>
       )}

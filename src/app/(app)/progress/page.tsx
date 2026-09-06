@@ -52,7 +52,7 @@ export default async function ProgressPage({
         <StatTile icon={BookMarked} label="Questions answered" value={String(progress.totalResponses)} accent="amber" />
         <StatTile icon={Target} label="Accuracy" value={progress.accuracy !== null ? `${progress.accuracy}%` : "—"} accent="emerald" />
         <StatTile icon={Trophy} label="Cards mastered" value={String(progress.totalMastered)} accent="rose" />
-        <StatTile icon={Flame} label="Current streak" value={`${user.currentStreak}d`} accent="amber" />
+        <StatTile icon={Flame} label="Current streak" value={`${user.currentStreak}d`} accent="amber" live={user.currentStreak > 0} />
         <StatTile icon={Timer} label="Avg. response" value={`${(progress.avgResponseMs / 1000).toFixed(1)}s`} accent="violet" />
       </section>
 

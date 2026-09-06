@@ -114,8 +114,8 @@ export function TermEditorList({ studySetId, initialTerms }: { studySetId: strin
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-medium">{t.term}</p>
-                  {t.topic && <Badge variant="secondary" className="text-[10px]">{t.topic}</Badge>}
-                  <Badge className={`text-[10px] ${DIFFICULTY_COLOR[t.difficulty] ?? ""}`} variant="secondary">
+                  {t.topic && <Badge variant="secondary" className="text-xs">{t.topic}</Badge>}
+                  <Badge className={`text-xs ${DIFFICULTY_COLOR[t.difficulty] ?? ""}`} variant="secondary">
                     {t.difficulty}
                   </Badge>
                 </div>

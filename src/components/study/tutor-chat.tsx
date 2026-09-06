@@ -121,11 +121,27 @@ export function TutorChat({ studySetId, documentId, title }: { studySetId?: stri
                   "max-w-[85%] rounded-2xl px-4 py-2.5 text-sm",
                   m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"
                 )}
+                // The tutor's answers are the longest prose in the app and were
+                // set to 85% of a 3xl column — around 82ch, past the 45-75ch
+                // reading band. Capped at the W5 group's --dlg-measure with the
+                // group's reading leading. A user's own message is short and
+                // keeps the natural bubble width.
+                style={
+                  m.role === "assistant"
+                    ? { maxWidth: "var(--dlg-measure)", lineHeight: "var(--dlg-leading)" }
+                    : undefined
+                }
               >
                 {m.content ? (
                   <FormattedText className="[&_p]:my-1">{m.content}</FormattedText>
                 ) : (
-                  <Loader2 className="size-4 animate-spin" />
+                  // The only signal that a reply is generating — a real
+                  // progress indicator, exempt from the reduced-motion clamp
+                  // by MASTER's own [role="progressbar"] rule.
+                  <span role="progressbar" aria-label="Generating a reply" className="flex items-center gap-2 text-muted-foreground">
+                    <Loader2 className="size-4 animate-spin" />
+                    <span className="text-xs">Thinking…</span>
+                  </span>
                 )}
               </div>
             </div>
@@ -156,7 +172,7 @@ export function TutorChat({ studySetId, documentId, title }: { studySetId?: stri
           {streaming ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
         </Button>
       </form>
-      <p className="mt-2 flex items-center gap-1 text-center text-[11px] text-muted-foreground">
+      <p className="mt-2 flex items-center gap-1 text-center text-xs text-muted-foreground">
         <Sparkles className="size-3" /> Grounded in your material — outside knowledge only when you allow it.
       </p>
     </div>

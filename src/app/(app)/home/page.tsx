@@ -60,7 +60,7 @@ export default async function HomePage() {
       </section>
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile icon={Flame} label="Study streak" value={`${user.currentStreak}d`} accent="amber" hint={`Best: ${user.longestStreak}d`} />
+        <StatTile icon={Flame} label="Study streak" value={`${user.currentStreak}d`} accent="amber" hint={`Best: ${user.longestStreak}d`} live={user.currentStreak > 0} />
         <StatTile icon={BookMarked} label="Items reviewed" value={String(stats.totalItems)} accent="violet" />
         <StatTile icon={Target} label="Accuracy" value={stats.accuracy !== null ? `${stats.accuracy}%` : "—"} accent="emerald" />
         <StatTile icon={Clock} label="Time studied" value={`${stats.totalMinutes}m`} accent="rose" />

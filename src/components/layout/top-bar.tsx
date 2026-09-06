@@ -52,7 +52,7 @@ export function TopBar() {
       >
         <Search className="size-3.5" />
         Search Mindloop…
-        <kbd className="ml-auto rounded border border-border bg-background px-1.5 py-0.5 text-[10px]">⌘K</kbd>
+        <kbd className="ml-auto rounded border border-border bg-background px-1.5 py-0.5 text-xs">⌘K</kbd>
       </button>
 
       <div className="ml-auto flex items-center gap-2">

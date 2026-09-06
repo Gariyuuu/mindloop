@@ -185,8 +185,8 @@ export function TestRunner({
 
       <Card className="space-y-4 rounded-2xl p-6">
         <div className="flex items-center gap-2">
-          <Badge variant="secondary" className="text-[10px] capitalize">{q.type.replace("_", " ")}</Badge>
-          {q.topic && <Badge variant="outline" className="text-[10px]">{q.topic}</Badge>}
+          <Badge variant="secondary" className="text-xs capitalize">{q.type.replace("_", " ")}</Badge>
+          {q.topic && <Badge variant="outline" className="text-xs">{q.topic}</Badge>}
         </div>
         <FormattedText className="font-display text-lg font-semibold [&_p]:font-display [&_p]:text-lg [&_p]:font-semibold">{q.prompt}</FormattedText>
 
